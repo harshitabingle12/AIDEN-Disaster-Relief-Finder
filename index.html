@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>AIDEN Pro | Disaster Relief Finder | Professional Edition</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+  <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🆘</text></svg>">
+</head>
+<body>
+
+<!-- Professional Login Overlay -->
+<div id="loginOverlay" class="login-overlay">
+  <div class="animated-bg">
+    <div class="circle circle-1"></div>
+    <div class="circle circle-2"></div>
+    <div class="circle circle-3"></div>
+    <div class="circle circle-4"></div>
+  </div>
+  
+  <div class="login-container">
+    <div class="login-card-glass">
+      <div class="brand-section">
+        <div class="logo-wrapper">
+          <div class="logo-ring">
+            <i class="fas fa-hand-holding-heart"></i>
+          </div>
+        </div>
+        <h1>AIDEN</h1>
+        <p>Disaster Relief & Emergency Response System</p>
+        <div class="badge">🚨 24/7 Emergency Support</div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="login">Sign In</button>
+        <button class="tab-btn" data-tab="register">Create Account</button>
+      </div>
+
+      <!-- Login Tab -->
+      <div id="loginTab" class="tab-content active">
+        <div class="input-field">
+          <i class="fas fa-envelope"></i>
+          <input type="email" id="loginEmail" placeholder="Email Address" value="harshitabingle@gmail.com">
+        </div>
+        <div class="input-field">
+          <i class="fas fa-lock"></i>
+          <input type="password" id="loginPassword" placeholder="Password" value="harshita123">
+        </div>
+        <div class="forgot-link">
+          <a href="#">Forgot Password?</a>
+        </div>
+        <button class="btn-primary" id="emailSignInBtn">
+          <span>Sign In</span>
+          <i class="fas fa-arrow-right"></i>
+        </button>
+
+        <div class="divider">
+          <span>Or continue with</span>
+        </div>
+
+        <div class="social-group">
+          <button class="social-btn-google" id="googleSignInBtn">
+            <img src="https://www.google.com/favicon.ico" alt="Google">
+            Google
+          </button>
+          <button class="social-btn-microsoft" id="microsoftSignInBtn">
+            <i class="fab fa-microsoft"></i>
+            Microsoft
+          </button>
+        </div>
+
+        <div class="phone-section">
+          <div class="divider-mini">
+            <span>Or use Phone OTP</span>
+          </div>
+          <div class="input-field">
+            <i class="fas fa-phone-alt"></i>
+            <input type="tel" id="phoneNumber" placeholder="10-digit Mobile Number" maxlength="10">
+          </div>
+          <button class="btn-outline" id="sendOtpBtn">
+            <i class="fas fa-paper-plane"></i> Send OTP
+          </button>
+          <div id="otpSection" class="otp-section" style="display:none;">
+            <div class="input-field">
+              <i class="fas fa-key"></i>
+              <input type="text" id="otpCode" placeholder="Enter 6-digit OTP">
+            </div>
+            <button class="btn-primary small" id="verifyOtpBtn">Verify & Login</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Register Tab -->
+      <div id="registerTab" class="tab-content">
+        <div class="input-field">
+          <i class="fas fa-user"></i>
+          <input type="text" id="registerName" placeholder="Full Name" value="Harshita Bingle">
+        </div>
+        <div class="input-field">
+          <i class="fas fa-envelope"></i>
+          <input type="email" id="registerEmail" placeholder="Email Address" value="harshitabingle@gmail.com">
+        </div>
+        <div class="input-field">
+          <i class="fas fa-phone-alt"></i>
+          <input type="tel" id="registerPhone" placeholder="Mobile Number (10 digits)" maxlength="10" value="9876543210">
+        </div>
+        <div class="input-field">
+          <i class="fas fa-lock"></i>
+          <input type="password" id="registerPassword" placeholder="Create Password" value="harshita123">
+        </div>
+        <div class="input-field">
+          <i class="fas fa-check-circle"></i>
+          <input type="password" id="confirmPassword" placeholder="Confirm Password" value="harshita123">
+        </div>
+        <button class="btn-primary" id="registerBtn">
+          <span>Create Account</span>
+          <i class="fas fa-user-plus"></i>
+        </button>
+        <p class="terms-text">By signing up, you agree to our Terms of Service and Privacy Policy</p>
+      </div>
+
+      <div id="authMessage" class="auth-message"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Main App Container -->
+<div id="appContainer" class="app-container">
+  <div class="app-wrapper">
+    <div class="sidebar-panel">
+      <div class="logo-area">
+        <div class="main-logo">
+          <div class="logo-circle">
+            <i class="fas fa-hand-holding-heart"></i>
+          </div>
+          <div class="logo-text">
+            <h1>AIDEN</h1>
+            <span>Emergency Response System</span>
+          </div>
+        </div>
+        <div class="user-info" id="userInfo">
+          <div class="user-avatar">
+            <i class="fas fa-user"></i>
+          </div>
+          <span id="userName">Harshita Bingle</span>
+          <button id="logoutMainBtn" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+        <button id="emergencyGlobalBtn" class="emergency-btn">
+          <i class="fas fa-exclamation-triangle"></i> 🚨 EMERGENCY MODE 🚨
+        </button>
+        <div class="emergency-info">
+          <i class="fas fa-phone-alt"></i> Emergency Helpline: 112 | 108 | 100
+        </div>
+      </div>
+      <div class="filter-section">
+        <h3><i class="fas fa-filter"></i> Filter Resources</h3>
+        <div class="filter-group" id="filterGroup">
+          <button data-type="all" class="filter-chip active">All (<span id="totalCount">0</span>)</button>
+          <button data-type="food" class="filter-chip"><i class="fas fa-utensils"></i> Food Camps</button>
+          <button data-type="hospital" class="filter-chip"><i class="fas fa-hospital"></i> Hospitals</button>
+          <button data-type="safe" class="filter-chip"><i class="fas fa-shield-alt"></i> Safe Zones</button>
+        </div>
+      </div>
+      <div class="filter-section">
+        <h3><i class="fas fa-search"></i> Search Location</h3>
+        <input type="text" id="searchInput" class="search-box" placeholder="Search city, area or resource name...">
+      </div>
+      <div class="filter-section">
+        <h3><i class="fas fa-list"></i> Nearby Resources (<span id="resultCount">0</span>)</h3>
+        <div id="resourcesList" class="resources-scroll">Loading 500+ resources...</div>
+      </div>
+    </div>
+    <div class="map-area">
+      <div id="map"></div>
+      <div class="layer-control">
+        <button class="layer-btn active" data-layer="streets">🗺️ Streets</button>
+        <button class="layer-btn" data-layer="satellite">🛰️ Satellite</button>
+        <button class="layer-btn" data-layer="dark">🌙 Dark</button>
+      </div>
+      <button id="locateMeBtn" class="locate-btn"><i class="fas fa-location-dot"></i> My Location</button>
+      <button id="clearRouteBtn" class="clear-route-btn"><i class="fas fa-times"></i> Clear Route</button>
+    </div>
+  </div>
+  <div class="chat-toggle" id="chatToggleBtn"><i class="fas fa-robot fa-xl"></i></div>
+  <div class="ai-chat-widget" id="aiChatWidget">
+    <div class="chat-header" id="chatHeader">
+      <span><i class="fas fa-brain"></i> AIDEN AI Assistant</span>
+      <i class="fas fa-chevron-down"></i>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="msg-bot">🌟 Welcome Harshita! I'm your AI assistant. Ask me about nearby resources, distances, or emergency help.</div>
+    </div>
+    <div class="chat-input-area">
+      <input id="chatInput" placeholder="Type your message here...">
+      <button id="sendChatBtn" class="chat-send-btn"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
